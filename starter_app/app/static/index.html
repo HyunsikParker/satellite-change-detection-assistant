@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Satellite Change Detection Assistant</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+  <style>
+    :root {
+      --bg: #f6f8fa;
+      --surface: #ffffff;
+      --border: #d0d7de;
+      --text: #1f2328;
+      --muted: #59636e;
+      --accent: #0969da;
+      --ok: #1a7f37;
+      --warn: #9a6700;
+      --warn-bg: #fff8c5;
+      --bad: #cf222e;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    header h1 { margin: 0; font-size: 18px; font-weight: 600; }
+    header span { font-size: 13px; color: var(--muted); }
+    main {
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      gap: 16px;
+      padding: 16px 20px;
+      max-width: 1480px;
+      margin: 0 auto;
+    }
+    @media (max-width: 960px) {
+      main { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+    }
+    .card h2 {
+      margin: 0 0 10px;
+      font-size: 14px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+    label { display: block; font-size: 12px; font-weight: 600; margin: 8px 0 4px; }
+    input, select, textarea, button {
+      width: 100%;
+      font-family: inherit;
+      font-size: 13px;
+      padding: 8px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+    }
+    textarea { min-height: 76px; resize: vertical; }
+    button {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+    button.secondary {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    button:disabled { opacity: 0.6; cursor: wait; }
+    #map { height: 390px; border-radius: 8px; border: 1px solid var(--border); }
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .metric {
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 10px;
+      background: var(--bg);
+    }
+    .metric .label { font-size: 11px; color: var(--muted); }
+    .metric .val { font-size: 16px; font-weight: 700; margin-top: 2px; }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 600;
+      margin-right: 6px;
+    }
+    .badge-ok { background: #dafbe1; color: var(--ok); }
+    .badge-warn { background: var(--warn-bg); color: var(--warn); }
+    .chips { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin-top: 10px; }
+    .chips img { width: 100%; border-radius: 6px; border: 1px solid var(--border); }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 8px; }
+    th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--border); }
+    th { background: var(--bg); font-weight: 600; }
+    .status { font-size: 12px; color: var(--muted); margin-top: 8px; }
+    .caveat-list { margin: 8px 0 0 18px; padding: 0; font-size: 12px; color: var(--warn); }
+    .preset-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+    .preset-row button { width: auto; margin-top: 0; padding: 4px 8px; font-size: 11px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Satellite Change Detection Assistant</h1>
+    <span>Evidence-First Public Earth Observation &amp; River Barrier Analysis (Sentinel-2 / Sentinel-1 / Copernicus DEM / OSM)</span>
+  </header>
+
+  <main>
+    <section>
+      <div class="card">
+        <h2>1. Site &amp; Geometry</h2>
+        <label for="siteSelect">Registered / Development Site</label>
+        <select id="siteSelect">
+          <option value="">-- Use custom location below --</option>
+        </select>
+
+        <label for="locationInput">Custom Location (lat, lon / WKT / GeoJSON)</label>
+        <input id="locationInput" type="text" value="48.5947, -1.2518" placeholder="e.g. 48.5947, -1.2518 or POINT(-1.2518 48.5947)" />
+
+        <label for="radiusInput">Buffer Radius (50 - 5000 m)</label>
+        <input id="radiusInput" type="number" min="50" max="5000" value="1500" />
+
+        <div class="preset-row">
+          <button type="button" class="secondary" id="presetVezins">Unseen: Vezins Dam (FR)</button>
+          <button type="button" class="secondary" id="presetDev1">dev_site_001</button>
+          <button type="button" class="secondary" id="presetDev2">dev_site_002</button>
+        </div>
+
+        <button type="button" class="secondary" id="registerBtn">Register Site (POST /sites)</button>
+      </div>
+
+      <div class="card">
+        <h2>2. Natural-Language Question</h2>
+        <label for="questionInput">Question</label>
+        <textarea id="questionInput">Was a river barrier removed near this location after 2019, and how did upstream and downstream water extent and observed flood extent change?</textarea>
+        <button type="button" id="askBtn">Run Evidence-First Analysis (POST /ask)</button>
+        <div class="status" id="statusText">Ready. Cold multi-scene STAC analysis typically completes in 10-30s.</div>
+      </div>
+
+      <div class="card">
+        <h2>3. Downloads &amp; Artifacts</h2>
+        <div id="artifactLinks" class="status">Run an analysis or select a site to inspect COG, GeoJSON, and PNG chips.</div>
+      </div>
+    </section>
+
+    <section>
+      <div class="card">
+        <h2>Map &amp; Connected Reaches</h2>
+        <div id="map"></div>
+      </div>
+
+      <div class="card">
+        <h2>Answer, Calibration &amp; Indicators</h2>
+        <div id="badges"></div>
+        <p id="answerText" style="font-size:14px; margin:8px 0;">Submit a question to view computed indicators and traceable evidence.</p>
+        <ul id="caveatList" class="caveat-list"></ul>
+        <div id="metricsGrid" class="metrics-grid"></div>
+      </div>
+
+      <div class="card">
+        <h2>Before / After Imagery &amp; MNDWI Change Chips</h2>
+        <div id="chipsContainer" class="chips"></div>
+      </div>
+
+      <div class="card">
+        <h2>Traceable Evidence Records</h2>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Collection</th>
+                <th>Scene / Item ID</th>
+                <th>Capture Date</th>
+                <th>Role</th>
+                <th>Licence</th>
+              </tr>
+            </thead>
+            <tbody id="evidenceBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script>
+    const map = L.map("map").setView([48.5947, -1.2518], 12);
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      attribution: "&copy; OpenStreetMap contributors"
+    }).addTo(map);
+    const overlayGroup = L.layerGroup().addTo(map);
+
+    function setText(id, text) {
+      const el = document.getElementById(id);
+      if (el) el.textContent = text;
+    }
+
+    async function loadSites() {
+      const resp = await fetch("/sites");
+      if (!resp.ok) return;
+      const data = await resp.json();
+      const sel = document.getElementById("siteSelect");
+      while (sel.options.length > 1) sel.remove(1);
+      for (const s of data.sites || []) {
+        const opt = document.createElement("option");
+        opt.value = s.site_id;
+        opt.textContent = `${s.site_id} (${s.site_category || "site"}, r=${s.default_radius_m}m)`;
+        sel.appendChild(opt);
+      }
+    }
+
+    function renderGeometry(answer) {
+      overlayGroup.clearLayers();
+      if (answer.geometry) {
+        const aoiLayer = L.geoJSON(answer.geometry, {
+          style: { color: "#0969da", weight: 2, fillOpacity: 0.08 }
+        }).addTo(overlayGroup);
+        map.fitBounds(aoiLayer.getBounds(), { padding: [24, 24] });
+      }
+      if (answer.connected_reaches && answer.connected_reaches.features) {
+        L.geoJSON(answer.connected_reaches, {
+          style: (f) => ({
+            color: f.properties && f.properties.reach_role === "upstream" ? "#d97706" : "#059669",
+            weight: 3
+          })
+        }).addTo(overlayGroup);
+      }
+    }
+
+    function renderAnswer(answer) {
+      const badges = document.getElementById("badges");
+      badges.replaceChildren();
+      const items = [
+        [`Confidence: ${answer.confidence}`, answer.confidence === "high" ? "badge-ok" : "badge-warn"],
+        [`needs_review: ${answer.needs_review}`, answer.needs_review ? "badge-warn" : "badge-ok"],
+        [`Type: ${answer.analysis_type}`, "badge-ok"]
+      ];
+      if (answer.barrier_status) {
+        items.push([`Barrier: ${answer.barrier_status}`, answer.barrier_status === "Uncertain" ? "badge-warn" : "badge-ok"]);
+      }
+      for (const [label, cls] of items) {
+        const sp = document.createElement("span");
+        sp.className = `badge ${cls}`;
+        sp.textContent = label;
+        badges.appendChild(sp);
+      }
+
+      setText("answerText", answer.answer || "");
+
+      const cavList = document.getElementById("caveatList");
+      cavList.replaceChildren();
+      for (const c of answer.caveats || []) {
+        const li = document.createElement("li");
+        li.textContent = c;
+        cavList.appendChild(li);
+      }
+
+      const grid = document.getElementById("metricsGrid");
+      grid.replaceChildren();
+      const v = answer.values || {};
+      const cards = [
+        ["Before Water (m2)", v.water_extent_before_m2],
+        ["After Water (m2)", v.water_extent_after_m2],
+        ["Water Delta (m2)", v.water_extent_delta_m2],
+        ["MNDWI Delta", v.mndwi_delta],
+        ["NDVI Delta", v.ndvi_delta],
+        ["Valid Scenes (B/A)", `${v.valid_scene_count_before ?? 0} / ${v.valid_scene_count_after ?? 0}`]
+      ];
+      for (const [lbl, val] of cards) {
+        const div = document.createElement("div");
+        div.className = "metric";
+        const l = document.createElement("div");
+        l.className = "label";
+        l.textContent = lbl;
+        const vv = document.createElement("div");
+        vv.className = "val";
+        vv.textContent = val === null || val === undefined ? "N/A" : String(val);
+        div.append(l, vv);
+        grid.appendChild(div);
+      }
+
+      const tbody = document.getElementById("evidenceBody");
+      tbody.replaceChildren();
+      for (const ev of answer.evidence || []) {
+        const tr = document.createElement("tr");
+        for (const key of ["evidence_id", "collection", "scene_or_item_id", "capture_date", "role", "licence"]) {
+          const td = document.createElement("td");
+          td.textContent = String(ev[key] || "");
+          tr.appendChild(td);
+        }
+        tbody.appendChild(tr);
+      }
+      renderGeometry(answer);
+    }
+
+    async function loadSiteArtifacts(siteId) {
+      if (!siteId) return;
+      const resp = await fetch(`/sites/${encodeURIComponent(siteId)}/indicators`);
+      if (!resp.ok) return;
+      const data = await resp.json();
+      const links = document.getElementById("artifactLinks");
+      links.replaceChildren();
+      const chips = document.getElementById("chipsContainer");
+      chips.replaceChildren();
+      for (const [k, url] of Object.entries(data.artifacts || {})) {
+        const a = document.createElement("a");
+        a.href = url;
+        a.target = "_blank";
+        a.rel = "noopener";
+        a.textContent = `${k} `;
+        a.style.marginRight = "10px";
+        links.appendChild(a);
+        if (url.endsWith(".png")) {
+          const img = document.createElement("img");
+          img.src = url;
+          img.alt = k;
+          chips.appendChild(img);
+        }
+      }
+    }
+
+    document.getElementById("presetVezins").addEventListener("click", () => {
+      document.getElementById("siteSelect").value = "";
+      document.getElementById("locationInput").value = "48.5947, -1.2518";
+      document.getElementById("radiusInput").value = "1500";
+      document.getElementById("questionInput").value = "Was a river barrier removed near this location after 2019, and how did upstream and downstream water extent and observed flood extent change?";
+    });
+    document.getElementById("presetDev1").addEventListener("click", () => {
+      document.getElementById("siteSelect").value = "dev_site_001";
+      document.getElementById("radiusInput").value = "1500";
+      document.getElementById("questionInput").value = "Was a river barrier removed near this location after 2019?";
+    });
+    document.getElementById("presetDev2").addEventListener("click", () => {
+      document.getElementById("siteSelect").value = "dev_site_002";
+      document.getElementById("radiusInput").value = "1000";
+      document.getElementById("questionInput").value = "Has water extent changed here since 2020?";
+    });
+
+    document.getElementById("registerBtn").addEventListener("click", async () => {
+      const location = document.getElementById("locationInput").value.trim();
+      const radius_m = parseInt(document.getElementById("radiusInput").value, 10) || 500;
+      setText("statusText", "Registering site...");
+      const resp = await fetch("/sites", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ location, radius_m })
+      });
+      if (!resp.ok) {
+        setText("statusText", `Registration failed: ${await resp.text()}`);
+        return;
+      }
+      const site = await resp.json();
+      await loadSites();
+      document.getElementById("siteSelect").value = site.site_id;
+      setText("statusText", `Registered ${site.site_id} (radius ${site.default_radius_m} m).`);
+    });
+
+    document.getElementById("askBtn").addEventListener("click", async () => {
+      const btn = document.getElementById("askBtn");
+      btn.disabled = true;
+      setText("statusText", "Retrieving public STAC scenes and computing indicators...");
+      try {
+        const siteId = document.getElementById("siteSelect").value;
+        const payload = {
+          question: document.getElementById("questionInput").value.trim(),
+          radius_m: parseInt(document.getElementById("radiusInput").value, 10) || 500,
+          language: "en"
+        };
+        if (siteId) {
+          payload.site_id = siteId;
+        } else {
+          payload.location = document.getElementById("locationInput").value.trim();
+        }
+        const resp = await fetch("/ask", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        if (!resp.ok) {
+          setText("statusText", `Error ${resp.status}: ${await resp.text()}`);
+          return;
+        }
+        const answer = await resp.json();
+        renderAnswer(answer);
+        if (siteId) await loadSiteArtifacts(siteId);
+        setText("statusText", `Completed (${(answer.evidence || []).length} evidence records, confidence=${answer.confidence}).`);
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    loadSites();
+  </script>
+</body>
+</html>

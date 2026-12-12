@@ -1,0 +1,49 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "reach_role": "upstream",
+        "source": "copernicus_dem_gradient",
+        "length_m": 1275.0,
+        "elevation_m": 416.67
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            5.009999999999999,
+            50.00999999999999
+          ],
+          [
+            5.024735145829039,
+            50.00357749591647
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "reach_role": "downstream",
+        "source": "copernicus_dem_gradient",
+        "length_m": 1275.0,
+        "elevation_m": null
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            5.009999999999999,
+            50.00999999999999
+          ],
+          [
+            4.995260894956799,
+            50.01642067283328
+          ]
+        ]
+      }
+    }
+  ]
+}
