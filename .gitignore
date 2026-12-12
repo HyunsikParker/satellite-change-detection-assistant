@@ -1,0 +1,10 @@
+scan-reports/
+opengrep-results.json
+trivy-results.json
+opengrep-results.sarif
+trivy-findings.txt
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/

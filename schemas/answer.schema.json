@@ -1,0 +1,118 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Answer",
+  "type": "object",
+  "required": [
+    "question_id",
+    "question",
+    "answer",
+    "geometry",
+    "analysis_type",
+    "periods",
+    "values",
+    "units",
+    "uncertainty",
+    "confidence",
+    "caveats",
+    "needs_review",
+    "evidence"
+  ],
+  "properties": {
+    "question_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "question": {
+      "type": "string",
+      "minLength": 5,
+      "maxLength": 2000
+    },
+    "answer": {
+      "type": "string",
+      "minLength": 1
+    },
+    "geometry": {
+      "type": "object"
+    },
+    "analysis_type": {
+      "type": "string",
+      "minLength": 1
+    },
+    "periods": {
+      "type": "object"
+    },
+    "values": {
+      "type": "object"
+    },
+    "units": {
+      "type": "object"
+    },
+    "uncertainty": {
+      "type": "object"
+    },
+    "confidence": {
+      "type": "string",
+      "enum": [
+        "low",
+        "medium",
+        "high"
+      ]
+    },
+    "caveats": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "needs_review": {
+      "type": "boolean"
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "$ref": "evidence.schema.json"
+      }
+    },
+    "barrier_status": {
+      "type": "string",
+      "enum": [
+        "Present",
+        "Absent",
+        "Uncertain"
+      ]
+    },
+    "removal_window": {
+      "type": "object"
+    },
+    "connected_reaches": {
+      "type": "object"
+    },
+    "upstream_downstream_measurements": {
+      "type": "object"
+    },
+    "flood_comparison": {
+      "type": "object"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "analysis_type": {
+            "const": "river_barrier_removal"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "barrier_status",
+          "removal_window",
+          "connected_reaches",
+          "upstream_downstream_measurements",
+          "flood_comparison"
+        ]
+      }
+    }
+  ],
+  "additionalProperties": false
+}

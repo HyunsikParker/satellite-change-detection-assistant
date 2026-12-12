@@ -1,0 +1,21 @@
+{
+  "site_id": "dev_site_001",
+  "location": {
+    "type": "Point",
+    "coordinates": [
+      5.01,
+      50.01
+    ]
+  },
+  "default_radius_m": 1500,
+  "country_code": "ZZ",
+  "site_category": "river_structure_analysis",
+  "available_period": {
+    "start": "2018-01-01",
+    "end": "2025-12-31"
+  },
+  "question_ids": [
+    "q_dev_001",
+    "q_dev_002"
+  ]
+}

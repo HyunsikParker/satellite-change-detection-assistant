@@ -1,0 +1,20 @@
+{
+  "site_id": "dev_site_002",
+  "location": {
+    "type": "Point",
+    "coordinates": [
+      10.01,
+      45.01
+    ]
+  },
+  "default_radius_m": 1000,
+  "country_code": "ZZ",
+  "site_category": "no_change_control",
+  "available_period": {
+    "start": "2019-01-01",
+    "end": "2025-12-31"
+  },
+  "question_ids": [
+    "q_dev_003"
+  ]
+}

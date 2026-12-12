@@ -1,0 +1,3 @@
+{"question_id": "q_dev_001", "site_id": "dev_site_001", "question": "Was a river barrier removed near this location after 2019?", "radius_m": 1500, "language": "en"}
+{"question_id": "q_dev_002", "site_id": "dev_site_001", "question": "How did upstream and downstream water extent change?", "radius_m": 1500, "language": "en"}
+{"question_id": "q_dev_003", "location": "45.01, 10.01", "question": "Has water extent changed here since 2020?", "radius_m": 1000, "language": "en"}

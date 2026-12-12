@@ -1,0 +1,7 @@
+{
+  "question_id": "q_dev_001",
+  "site_id": "dev_site_001",
+  "question": "Was a river barrier removed near this location after 2019?",
+  "radius_m": 1500,
+  "language": "en"
+}

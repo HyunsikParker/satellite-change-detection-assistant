@@ -1,0 +1,37 @@
+{
+  "question_id": "q_dev_001",
+  "question": "Was a river barrier removed near this location after 2019?",
+  "answer": "Synthetic format example only.",
+  "geometry": {
+    "type": "Point",
+    "coordinates": [
+      5.01,
+      50.01
+    ]
+  },
+  "analysis_type": "river_barrier_removal",
+  "periods": {
+    "before": {
+      "start": "2018-01-01",
+      "end": "2019-12-31"
+    },
+    "after": {
+      "start": "2020-01-01",
+      "end": "2025-12-31"
+    }
+  },
+  "values": {},
+  "units": {},
+  "uncertainty": {},
+  "confidence": "low",
+  "caveats": [
+    "Synthetic format example only."
+  ],
+  "needs_review": true,
+  "evidence": [],
+  "barrier_status": "Uncertain",
+  "removal_window": {},
+  "connected_reaches": {},
+  "upstream_downstream_measurements": {},
+  "flood_comparison": {}
+}

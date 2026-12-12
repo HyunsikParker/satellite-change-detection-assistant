@@ -1,0 +1,23 @@
+services:
+  api:
+    build: ./starter_app
+    ports: ["127.0.0.1:8000:8000"]
+    read_only: true
+    tmpfs: ["/tmp:size=256m,noexec,nosuid,nodev"]
+    cap_drop: ["ALL"]
+    security_opt: ["no-new-privileges:true"]
+    pids_limit: 256
+    environment:
+      - SAT_CACHE_DIR=/tmp/sat_cache
+      - SAT_DATA_DIR=/app/data
+      - SAT_SCHEMAS_DIR=/app/schemas
+      - SAT_SITES_DIR=/app/sites
+      - SAT_REF_GEOM_DIR=/app/reference_geometry
+      - MPLCONFIGDIR=/tmp/matplotlib
+    volumes:
+      - ./data:/app/data:ro
+      - ./schemas:/app/schemas:ro
+      - ./sites:/app/sites:ro
+      - ./reference_geometry:/app/reference_geometry:ro
+    mem_limit: 4g
+    cpus: 2.0

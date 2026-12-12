@@ -1,0 +1,118 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Question",
+  "type": "object",
+  "required": [
+    "question"
+  ],
+  "properties": {
+    "question_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "location": {
+      "oneOf": [
+        {
+          "type": "string",
+          "minLength": 1
+        },
+        {
+          "type": "object"
+        },
+        {
+          "type": "array"
+        }
+      ]
+    },
+    "site_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "question": {
+      "type": "string",
+      "minLength": 5,
+      "maxLength": 2000
+    },
+    "radius_m": {
+      "type": "integer",
+      "minimum": 50,
+      "maximum": 5000,
+      "default": 500
+    },
+    "period_before": {
+      "oneOf": [
+        {
+          "type": "string",
+          "minLength": 1
+        },
+        {
+          "type": "object"
+        }
+      ]
+    },
+    "period_after": {
+      "oneOf": [
+        {
+          "type": "string",
+          "minLength": 1
+        },
+        {
+          "type": "object"
+        }
+      ]
+    },
+    "event_date": {
+      "type": "string",
+      "anyOf": [
+        {
+          "format": "date"
+        },
+        {
+          "format": "date-time"
+        }
+      ]
+    },
+    "zones": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "indicators": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true
+    },
+    "language": {
+      "type": "string",
+      "minLength": 2,
+      "default": "en"
+    }
+  },
+  "oneOf": [
+    {
+      "required": [
+        "location"
+      ],
+      "not": {
+        "required": [
+          "site_id"
+        ]
+      }
+    },
+    {
+      "required": [
+        "site_id"
+      ],
+      "not": {
+        "required": [
+          "location"
+        ]
+      }
+    }
+  ],
+  "additionalProperties": false
+}

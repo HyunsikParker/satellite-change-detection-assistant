@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Site",
+  "type": "object",
+  "required": [
+    "site_id",
+    "location",
+    "default_radius_m",
+    "available_period",
+    "question_ids"
+  ],
+  "properties": {
+    "site_id": {},
+    "location": {},
+    "default_radius_m": {},
+    "available_period": {},
+    "question_ids": {}
+  },
+  "additionalProperties": true
+}

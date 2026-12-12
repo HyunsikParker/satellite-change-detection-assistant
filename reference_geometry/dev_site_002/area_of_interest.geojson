@@ -1,0 +1,33 @@
+{
+  "type": "Feature",
+  "properties": {
+    "fixture": "synthetic"
+  },
+  "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+      [
+        [
+          5,
+          50
+        ],
+        [
+          5.02,
+          50
+        ],
+        [
+          5.02,
+          50.02
+        ],
+        [
+          5,
+          50.02
+        ],
+        [
+          5,
+          50
+        ]
+      ]
+    ]
+  }
+}
