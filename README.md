@@ -6,7 +6,7 @@ Every reported value, date, classification, and spatial artifact is computed fro
 
 ## Demonstration Video
 
-- Live walkthrough video (`demo.mp4`): _TBD_RELEASE_URL_ (also recorded in `VIDEO_LINK.txt`)
+- Live walkthrough video (`demo.mp4`, 2m 43s, 1280x720 H.264): https://github.com/HyunsikParker/satellite-change-detection-assistant/releases/download/v1.0.0/demo.mp4 (also recorded in `VIDEO_LINK.txt`)
 
 ## Quickstart (Docker Compose)
 

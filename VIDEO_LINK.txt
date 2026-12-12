@@ -1,0 +1,5 @@
+Demonstration Video (2m 43s, 1280x720 H.264 live Docker walkthrough):
+https://github.com/HyunsikParker/satellite-change-detection-assistant/releases/download/v1.0.0/demo.mp4
+
+Public Repository & Release Page:
+https://github.com/HyunsikParker/satellite-change-detection-assistant/releases/tag/v1.0.0
